@@ -3,7 +3,7 @@ import Database from 'better-sqlite3'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
-import { rmSync } from 'node:fs'
+import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 const here = dirname( fileURLToPath( import.meta.url ) )
 const fixture = join( here, '..', 'fixtures', 'sample-zhv.xml' )
@@ -23,6 +23,13 @@ describe( 'ZhvSqliteConverter.convert', () => {
         await expect( ZhvSqliteConverter.convert( { dbPath: 'x', Database } ) ).rejects.toThrow( 'ZHV-CONV-001' )
         await expect( ZhvSqliteConverter.convert( { xmlPath: 'x', Database } ) ).rejects.toThrow( 'ZHV-CONV-002' )
         await expect( ZhvSqliteConverter.convert( { xmlPath: 'x', dbPath: 'y' } ) ).rejects.toThrow( 'ZHV-CONV-003' )
+    } )
+
+    test( 'keeps an existing database and changes nothing (ZHV-CONV-004)', async () => {
+        dbPath = join( tmpdir(), `zhv-kept-${Math.floor( Date.now() )}.db` )
+        writeFileSync( dbPath, 'existing database' )
+        await expect( ZhvSqliteConverter.convert( { xmlPath: fixture, dbPath, Database } ) ).rejects.toThrow( 'ZHV-CONV-004' )
+        expect( readFileSync( dbPath, 'utf8' ) ).toBe( 'existing database' )
     } )
 
     test( 'converts the fixture: 1 stop + 2 quays, 1 skipped (no coords)', async () => {

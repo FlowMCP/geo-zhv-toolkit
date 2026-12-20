@@ -1,4 +1,4 @@
-import { createReadStream } from 'node:fs'
+import { createReadStream, existsSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 
 
@@ -39,6 +39,7 @@ export class ZhvSqliteConverter {
         if( typeof xmlPath !== 'string' || xmlPath.length === 0 ) { throw new Error( 'ZHV-CONV-001: xmlPath is required' ) }
         if( typeof dbPath !== 'string' || dbPath.length === 0 ) { throw new Error( 'ZHV-CONV-002: dbPath is required' ) }
         if( Database === undefined || Database === null ) { throw new Error( 'ZHV-CONV-003: Database (better-sqlite3) must be injected' ) }
+        if( existsSync( dbPath ) ) { throw new Error( `ZHV-CONV-004: database already exists and is kept, nothing was changed: ${dbPath}. Build into a new file name or move the old database away first` ) }
 
         const db = new Database( dbPath )
         ZhvSqliteConverter.#prepareSchema( { db } )

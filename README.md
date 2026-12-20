@@ -26,6 +26,8 @@ node scripts/build-db.mjs
 
 Deploy the resulting `zhv.db` to `~/.flowmcp/data/zhv.db` (same convention as `gtfs-de.db`).
 
+The converter only builds into an empty place: if `ZHV_DB` already exists it stops with `ZHV-CONV-004` and changes nothing. To refresh, build into a new file name and move the old database away yourself.
+
 ## Use in the geo provider
 
 After deploying the DB, query via the canonical `geoNearby` tool:
